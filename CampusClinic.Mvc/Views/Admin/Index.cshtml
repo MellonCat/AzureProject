@@ -1,6 +1,92 @@
 @model List<CampusClinic.Mvc.Models.AppointmentViewModel>
-@{ ViewData["Title"] = "Appointment calendar"; }
-<h1>Admin · Appointment calendar</h1><p>Pending appointments need review.</p>
-<div class="table-responsive"><table class="table"><thead><tr><th>Provider</th><th>Member</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-@foreach (var item in Model) { <tr><td>@item.Doctor?.Name</td><td>@item.MemberEmail</td><td>@item.StartsAt.ToString("g")</td><td>@item.Status</td><td>@if (item.Status == "Pending") { <form asp-action="Decide" method="post" class="d-inline"><input type="hidden" name="id" value="@item.Id"/><input type="hidden" name="decision" value="approve"/><button class="btn btn-sm btn-success">Approve</button></form> <form asp-action="Decide" method="post" class="d-inline"><input type="hidden" name="id" value="@item.Id"/><input type="hidden" name="decision" value="reject"/><button class="btn btn-sm btn-outline-danger">Reject</button></form> }</td></tr> }
-</tbody></table></div>
+
+@{
+    ViewData["Title"] = "Appointment calendar";
+
+    var today = DateTime.Today;
+    var daysSinceMonday = ((int)today.DayOfWeek + 6) % 7;
+    var currentWeekStart = today.AddDays(-daysSinceMonday);
+
+    var weekOffset = int.TryParse(Context.Request.Query["week"].ToString(), out var offset)
+        ? Math.Clamp(offset, -520, 520)
+        : 0;
+
+    var weekStart = currentWeekStart.AddDays(weekOffset * 7);
+    var weekEnd = weekStart.AddDays(7);
+
+    var appointmentsByDay = Model
+        .Where(item => item.StartsAt >= weekStart && item.StartsAt < weekEnd)
+        .OrderBy(item => item.StartsAt)
+        .ToLookup(item => item.StartsAt.Date);
+}
+
+<h1>Appointment calendar</h1>
+
+<p class="text-muted">
+    @weekStart.ToString("MMM d, yyyy") – @weekEnd.AddDays(-1).ToString("MMM d, yyyy")
+</p>
+
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Calendar navigation">
+    <a asp-action="Index" asp-route-week="@(weekOffset - 1)" class="btn btn-outline-secondary">
+        Previous week
+    </a>
+    <a asp-action="Index" asp-route-week="0" class="btn btn-outline-secondary">
+        This week
+    </a>
+    <a asp-action="Index" asp-route-week="@(weekOffset + 1)" class="btn btn-outline-secondary">
+        Next week
+    </a>
+</nav>
+
+<div class="row g-3">
+    @for (var dayIndex = 0; dayIndex < 7; dayIndex++)
+    {
+        var day = weekStart.AddDays(dayIndex);
+        var appointments = appointmentsByDay[day];
+
+        <section class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100">
+                <h2 class="card-header h5">@day.ToString("dddd, MMM d")</h2>
+
+                @if (!appointments.Any())
+                {
+                    <p class="card-body mb-0 text-muted">No appointments.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in appointments)
+                        {
+                            <li class="list-group-item">
+                                <div class="fw-bold">@item.StartsAt.ToString("h:mm tt") · @item.Doctor?.Name</div>
+                                <div>@item.MemberEmail</div>
+                                <div class="text-muted">@item.Status</div>
+
+                                @if (item.Status == "Pending")
+                                {
+                                    <div class="d-flex gap-2 mt-2">
+                                        <form asp-action="Decide" method="post">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" name="decision" value="approve"
+                                                    class="btn btn-sm btn-success">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Decide" method="post">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" name="decision" value="reject"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    }
+</div>
