@@ -1,0 +1,9 @@
+@model List<CampusClinic.Mvc.Models.DoctorViewModel>
+@{ ViewData["Title"] = "Find a provider"; }
+<section class="p-4 p-md-5 mb-4 rounded-3 bg-light">
+  <div class="container-fluid py-2"><h1 class="display-6 fw-bold">Campus Clinic</h1><p class="col-md-8 fs-5">Find a campus health provider and request a 30-minute appointment.</p></div>
+</section>
+<form method="get" class="row g-2 mb-4"><div class="col-sm-5"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search provider or specialty" /></div><div class="col-sm-4"><input name="date" type="date" value="@ViewBag.Date" class="form-control" aria-label="Available on date" /></div><div class="col-auto"><button class="btn btn-primary">Search</button></div></form>
+<div class="row g-3">
+@foreach (var doctor in Model) { <div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body"><h2 class="h5">@doctor.Name</h2><p class="mb-1">@doctor.Specialty</p><small class="text-muted">@doctor.Location</small></div><div class="card-footer bg-white"><a class="btn btn-outline-primary" asp-controller="Bookings" asp-action="Create" asp-route-doctorId="@doctor.Id">Request appointment</a></div></div></div> }
+</div>

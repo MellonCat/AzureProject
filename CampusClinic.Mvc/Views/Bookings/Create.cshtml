@@ -1,0 +1,6 @@
+@model CampusClinic.Mvc.Models.BookViewModel
+@{ ViewData["Title"] = "Request an appointment"; }
+<h1>Request an appointment</h1><p>Appointments are 30 minutes. Cancellation requires at least 24 hours' notice.</p>
+<form method="post" class="col-md-6"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="DoctorId" class="form-label">Provider</label><select asp-for="DoctorId" class="form-select">@foreach (var doctor in (List<CampusClinic.Mvc.Models.DoctorViewModel>)ViewBag.Doctors) { <option value="@doctor.Id">@doctor.Name — @doctor.Specialty</option> }</select><span asp-validation-for="DoctorId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="StartsAt" class="form-label">Start</label><input asp-for="StartsAt" type="datetime-local" class="form-control" /></div><div class="mb-3"><label asp-for="EndsAt" class="form-label">End</label><input asp-for="EndsAt" type="datetime-local" class="form-control" /></div><button class="btn btn-primary">Request booking</button></form>

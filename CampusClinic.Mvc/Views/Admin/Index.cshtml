@@ -1,0 +1,6 @@
+@model List<CampusClinic.Mvc.Models.AppointmentViewModel>
+@{ ViewData["Title"] = "Appointment calendar"; }
+<h1>Admin · Appointment calendar</h1><p>Pending appointments need review.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Provider</th><th>Member</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@foreach (var item in Model) { <tr><td>@item.Doctor?.Name</td><td>@item.MemberEmail</td><td>@item.StartsAt.ToString("g")</td><td>@item.Status</td><td>@if (item.Status == "Pending") { <form asp-action="Decide" method="post" class="d-inline"><input type="hidden" name="id" value="@item.Id"/><input type="hidden" name="decision" value="approve"/><button class="btn btn-sm btn-success">Approve</button></form> <form asp-action="Decide" method="post" class="d-inline"><input type="hidden" name="id" value="@item.Id"/><input type="hidden" name="decision" value="reject"/><button class="btn btn-sm btn-outline-danger">Reject</button></form> }</td></tr> }
+</tbody></table></div>

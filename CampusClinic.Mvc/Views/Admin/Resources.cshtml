@@ -1,0 +1,6 @@
+@model List<CampusClinic.Mvc.Models.DoctorViewModel>
+@{ ViewData["Title"] = "Manage providers"; }
+<h1>Manage providers</h1><p><a class="btn btn-primary" asp-action="CreateResource">Add provider</a></p>
+<table class="table"><thead><tr><th>Name</th><th>Specialty</th><th>Location</th><th>Active</th><th></th></tr></thead><tbody>
+@foreach (var item in Model) { <tr><td>@item.Name</td><td>@item.Specialty</td><td>@item.Location</td><td>@item.IsActive</td><td><a asp-action="EditResource" asp-route-id="@item.Id">Edit</a> <form asp-action="DeleteResource" method="post" class="d-inline"><input type="hidden" name="id" value="@item.Id"/><button class="btn btn-sm btn-link text-danger">Delete</button></form></td></tr> }
+</tbody></table>
